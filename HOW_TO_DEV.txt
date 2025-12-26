@@ -1,0 +1,94 @@
+# @category: docs.dev
+# @summary: Developer guide for building, running, and extending the Context Map extension.
+# @note: Focuses on v1 workflow and current project structure.
+
+Context Map: Developer How To
+=============================
+
+Repository structure (v1)
+-------------------------
+- `src/core/` contains all parsing and map building logic.
+- `src/vscode/extension.ts` is the VS Code entrypoint.
+- `categories.txt` defines categories used in annotations.
+- `project-map.json` is the generated output (created at runtime).
+
+Key architecture rules
+----------------------
+- `src/core` must not import `vscode`.
+- `src/vscode` may import core modules.
+- Parsing is line-based and silently ignores malformed annotations.
+
+Development setup
+-----------------
+1) Install dependencies:
+   npm install
+
+2) Build once:
+   npm run compile
+
+3) Start watch mode (optional):
+   npm run watch
+
+Running the extension locally
+-----------------------------
+1) Open this repo in VS Code.
+2) Press F5 to start the extension host.
+3) In the Extension Development Host window, open a workspace folder.
+4) Run the command:
+   "Context Map: Generate Map (Default)"
+
+You should see `project-map.json` created in the workspace root.
+
+Where the main logic lives
+--------------------------
+- File scanning and workspace resolution:
+  `src/vscode/extension.ts`
+
+- Categories parser:
+  `src/core/categories/parseCategories.ts`
+
+- Annotation parser:
+  `src/core/annotations/parseFileAnnotations.ts`
+
+- Map builder:
+  `src/core/map/buildProjectMap.ts`
+
+- JSON output writer:
+  `src/core/output/writeProjectMapJson.ts`
+
+How to add a new command (future)
+---------------------------------
+1) Add a new command entry in `package.json` under `contributes.commands`.
+2) Add the command id to `activationEvents`.
+3) Register the command in `src/vscode/extension.ts`.
+4) Reuse `buildProjectMap` and `writeProjectMapJson` or add new core helpers.
+
+How to change scan behavior
+---------------------------
+In `src/vscode/extension.ts`, update:
+- `includeGlob` for inclusion scope.
+- `excludeGlob` for mandatory exclusions.
+
+If you add new exclude patterns, keep the v1 defaults intact and append
+new ones rather than removing the mandatory list.
+
+How to add new annotations
+--------------------------
+1) Update the parsing rules in `src/core/annotations/parseFileAnnotations.ts`.
+2) Extend `src/core/types.ts` to include the new fields.
+3) Keep the "silent ignore" rule (no thrown errors).
+4) Update `categories.txt` and any docs as needed.
+
+Build and packaging notes
+-------------------------
+- `esbuild.js` bundles `src/vscode/extension.ts` into `dist/extension.js`.
+- The extension uses CommonJS output for VS Code compatibility.
+- The compiled output is referenced by `package.json` in `main`.
+
+Quality checks
+--------------
+- Type check: `npm run check-types`
+- Lint: `npm run lint`
+
+If you change the core schema, consider updating any sample files and
+regenerating `project-map.json` to verify the output.

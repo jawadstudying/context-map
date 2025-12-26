@@ -1,0 +1,39 @@
+// @name: core.types
+// @description: Canonical interfaces for the context map data model and config.
+// @note: Shared across parsers, map builder, and output writer.
+
+// @name: core.parsing.comments
+// @description: Comment-style stripping and annotation extraction helpers.
+
+// @name: core.parsing.categories
+// @description: Parses categories.txt blocks into category definitions.
+// @note: Ignores invalid or incomplete blocks per silent-ignore rules.
+
+// @name: core.parsing.annotations
+// @description: Parses file-level annotations and codeblock metadata from source files.
+// @note: Uses line-based parsing and supports multiple comment styles.
+
+// @name: core.map.build
+// @description: Orchestrates parsing and builds the in-memory ProjectMap.
+// @note: Merges defined categories with categories referenced in files.
+
+// @name: core.output.json
+// @description: Serializes and writes project-map.json to disk.
+
+// @name: vscode.integration
+// @description: VS Code extension entrypoint and workspace wiring for the core engine.
+
+// @name: vscode.commands
+// @description: Command registrations and command palette integration for Context Map.
+
+// @name: build.esbuild
+// @description: Build configuration for bundling the VS Code extension with esbuild.
+
+// @name: docs.user
+// @description: End-user documentation for running Context Map in VS Code.
+
+// @name: docs.dev
+// @description: Developer documentation for building, debugging, and extending the extension.
+
+// @name: docs.reference
+// @description: Reference documentation for annotation syntax and category file format.

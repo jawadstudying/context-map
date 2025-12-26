@@ -1,0 +1,172 @@
+# Context Map VS Code Extension – Commands & Behavior (v1)
+
+## 1. Purpose
+
+This spec defines:
+
+- The core v1 features of the VS Code extension.
+- The available commands.
+- What happens when each command runs.
+- Basic behavior of project-map.json generation.
+
+Profiles are NOT included in v1 and can be added later.
+
+
+## 2. Output File: project-map.json
+
+When the main command runs, the extension generates:
+
+  project-map.json
+
+This file is written at the workspace root (or a fixed known location).
+
+High-level structure (conceptual, not strict schema):
+
+  {
+    "categories": [
+      {
+        "name": "backend.auth",
+        "description": "Authentication flows, login, tokens, sessions.",
+        "notes": ["Do NOT put authorization rules here."],
+        "files": [
+          {
+            "path": "src/auth/login.ts",
+            "summary": "Handles JWT login and refresh tokens.",
+            "notes": ["Depends on token format v2."],
+            "categories": ["backend.auth"],
+            "codeblocks": [
+              {
+                "id": "login_flow",
+                "summary": "Validates credentials and issues initial JWT.",
+                "notes": ["Called only from POST /auth/login."]
+              },
+              {
+                "id": "refresh_flow",
+                "summary": "Refreshes JWT using a valid refresh token.",
+                "notes": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+
+Notes:
+
+- JSON is designed to be directly consumed by AI tools or scripts.
+- Missing descriptions or notes are simply omitted or set as empty arrays.
+- Any file or codeblock that fails the inclusion rules is completely absent from this JSON.
+
+
+## 3. Core v1 Command
+
+### Command: "Context Map: Generate Map (Default)"
+
+Command ID (for VS Code / package.json):
+
+  contextMap.generateDefault
+
+User trigger:
+
+- Via Command Palette:
+  - Open Command Palette (Ctrl+Shift+P / Cmd+Shift+P).
+  - Run: "Context Map: Generate Map (Default)".
+
+Behavior:
+
+1. Resolve Workspace Root:
+   - Check `vscode.workspace.workspaceFolders`.
+   - Case A: No folders open → Show error notification: "Context Map: No workspace folder open." and exit.
+   - Case B: One or more folders open → Automatically use the FIRST folder (`workspaceFolders[0].uri.fsPath`) as the `rootPath`.
+   - (v1 Limitation: Multi-root workspaces are not supported; we only map the first root).
+2. Look for the category definitions file (e.g. categories.txt).
+   - If missing, the extension still runs, but categories may have no definitions.
+3. Scan files in the workspace.
+   - Default inclusion glob: "**/*"
+   - MANDATORY Exclusion globs (to prevent performance issues):
+     - "**/node_modules/**"
+     - "**/.git/**"
+     - "**/dist/**", "**/out/**", "**/build/**"
+     - "**/.vscode/**"
+   - (Agent note: Use `vscode.workspace.findFiles` with these exclude patterns).
+4. For each file:
+   - Parse annotations:
+     - @category
+     - @summary
+     - @note
+     - @codeblock sections (with ids)
+   - Only include files that have BOTH:
+     - @category
+     - @summary
+   - Only include codeblocks that have:
+     - @codeblock: id
+     - @summary
+5. Parse categories.txt:
+   - Build a list of categories defined by @name.
+   - Attach descriptions and notes where available.
+6. Build an in-memory project map:
+   - Categories → Files → Codeblocks.
+7. Write project-map.json to the workspace root.
+8. Optionally open project-map.json in an editor tab.
+9. Show a simple VS Code notification, e.g.:
+   - "Context Map: Generated project-map.json."
+
+
+## 4. Error Handling Philosophy (v1)
+
+- The extension does NOT show errors for missing or malformed annotations.
+- Instead, it follows a "silent ignore" rule:
+  - Anything that does not meet minimum requirements is simply not included.
+
+Examples:
+
+- File with @category but no @summary:
+  - File is ignored.
+- File with @summary but no @category:
+  - File is ignored.
+- @codeblock with no id:
+  - That codeblock is ignored (file may still be included).
+- Category block with no @name:
+  - Ignored.
+
+This ensures that:
+
+- The user is never blocked by validation.
+- The map remains clean and only contains properly annotated items.
+
+(Validation or stricter rules can be added in a future version as a separate command.)
+
+
+## 5. Future (Not in v1 but compatible)
+
+These features are NOT in v1, but the design is ready for them:
+
+- Profiles:
+  - Different views like:
+    - architect_mode
+    - bugfix_mode
+  - Would filter categories and adjust verbosity.
+- Validation command:
+  - "Context Map: Validate Annotations"
+  - Would list warnings about:
+    - missing @summary
+    - categories used in files but not defined in categories.txt
+    - @codeblock without @summary
+- CLI / terminal usage:
+  - A Node-based script using the same core logic.
+
+
+## 6. Summary of v1
+
+- One main command:
+  - "Context Map: Generate Map (Default)" (contextMap.generateDefault)
+- One main output:
+  - project-map.json
+- One central categories file:
+  - categories.txt
+- Inclusion rules:
+  - Files must have @category + @summary.
+  - Codeblocks must have @codeblock id + @summary.
+- No hard errors:
+  - Invalid or incomplete annotations are silently ignored.

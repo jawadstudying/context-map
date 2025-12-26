@@ -1,0 +1,34 @@
+# ABOUT – Context Map VS Code Extension (v1)
+
+Goal:
+- Generate a precise, developer-curated "project state" for AI/dev sharing.
+- Context is opt-in only via annotations. No inference, no guessing.
+
+Inputs:
+- categories.txt: central category definitions using @name (required), @description/@note (optional).
+- Any workspace files that contain required file annotations:
+  - @category (required)
+  - @summary (required)
+  - @note (optional)
+  - @codeblock sections (optional; each requires id + @summary)
+
+Behavior:
+- v1 never throws errors for malformed/missing annotations.
+- Anything missing required ids/tags is silently ignored (not included in output).
+
+Outputs:
+- Writes project-map.json at workspace root.
+- Overwrite behavior: always overwrite the file if it already exists.
+
+Commands (v1):
+- "Context Map: Generate Map (Default)" → command id: contextMap.generateDefault
+  - Generates project-map.json with rich context (files + codeblocks).
+
+Non-goals (v1):
+- No profiles yet.
+- No validation command yet.
+- No custom output filename yet (fixed to project-map.json).
+
+Future-compatible:
+- Profiles in context.config.json to filter categories and verbosity.
+- Allow choosing output filename/location (command prompt or config).

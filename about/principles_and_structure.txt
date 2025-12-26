@@ -1,0 +1,146 @@
+How to apply the principles simply, pragmatically, and keep it open for future features?
+
+The trick is to apply only the principles that reduce rework for this extension, and ignore anything that adds ceremony.
+
+
+The simplest “principles-to-code” rule-set (pragmatic)
+
+A) Explicit boundaries (CORE/ARCH)
+
+- Core engine knows nothing about VS Code.
+- VS Code layer only:
+  - finds workspace files,
+  - calls core functions,
+  - writes/opens output.
+
+Boundary rule:
+- src/core MUST NOT import from "vscode".
+- src/vscode CAN import from src/core.
+
+Reason:
+- This keeps the core testable and reusable (CLI later becomes easy).
+
+
+B) Single source of truth (DESIGN)
+
+- One canonical in-memory structure: ProjectMap.
+- Everything else produces or consumes that structure.
+- Do not store duplicated state in multiple places.
+
+
+C) Change isolation (EVOLVE)
+
+Design for future features by isolating the places that will change:
+- output destination/name
+- filtering (profiles)
+- verbosity
+
+You don’t implement them now—just make them easy to add.
+
+
+Minimal architecture to support future features without overdoing it
+
+Make the core entrypoint accept options, even if v1 always uses defaults:
+
+buildProjectMap({ rootPath, categoriesPath, includeGlobs, outputVerbosity, outputPath })
+
+Then later you can add:
+- profiles → just map profile to these options
+- custom output name → option outputPath
+
+No new architecture needed. You just add new inputs.
+
+
+“KISS + extensible” contract
+
+- v1 hardcodes defaults in the VS Code command.
+- Core supports options but doesn’t require them.
+- Result: minimal now, flexible later.
+
+
+Example: adding “save as any name” later
+
+Later you add:
+- VS Code command: “Context Map: Generate Map (Choose Output Name)”
+- It prompts for a filename and passes outputPath into the same core function.
+
+No refactor. Just an extra command.
+
+
+Extra pragmatic guardrails (to prevent overdoing it)
+
+- Prefer small modules with single responsibilities (high cohesion).
+- Avoid deep abstractions; use plain functions and plain objects.
+- Keep naming consistent with the spec keys:
+  @category, @summary, @note, @codeblock, @name, @description
+- v1 should never throw errors; it silently ignores invalid items.
+
+
+Project Directory Structure (v1)
+
+Tree rules:
+- No dashes.
+- Use { } for folders.
+- Use commas to separate items.
+- This is the intended structure; template-generated files may also exist.
+
+context-map{
+  src{
+    core{
+      categories{ parseCategories.ts },
+      annotations{ parseFileAnnotations.ts },
+      map{ buildProjectMap.ts },
+      output{ writeProjectMapJson.ts },
+      types.ts
+    },
+    vscode{ extension.ts }
+  },
+  docs{
+    ABOUT.txt,
+    COMMENTS_SPEC.txt,
+    COMMANDS_SPEC.txt,
+    PRINCIPLES_AND_STRUCTURE.txt,
+    SAMPLE_PROJECT.txt
+  },
+  categories.txt,
+  project-map.json,
+  package.json,
+  tsconfig.json,
+  README.md
+}
+## Core Type Definitions (src/core/types.ts)
+
+To ensure the "Single Source of Truth" principle, implement these interfaces:
+
+export interface ContextMapConfig {
+  rootPath: string;
+  categoriesFile?: string; // defaults to "categories.txt"
+  outputPath?: string;     // defaults to "project-map.json"
+  // excludedGlobs can be added here in future versions
+}
+
+export interface ProjectMap {
+  schemaVersion: number;   // Always 1 for v1
+  categories: Category[];  // The flat list of defined categories
+}
+
+export interface Category {
+  name: string;            // The key, e.g. "backend.auth"
+  description?: string;
+  notes?: string[];
+  files: FileNode[];       // Files that reference this category
+}
+
+export interface FileNode {
+  path: string;            // Relative path from workspace root
+  summary: string;
+  notes?: string[];
+  categories: string[];    // The raw list of categories found in this file
+  codeblocks?: CodeBlock[];
+}
+
+export interface CodeBlock {
+  id: string;
+  summary: string;
+  notes?: string[];
+}

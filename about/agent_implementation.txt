@@ -1,0 +1,38 @@
+Agent Implementation Rules (v1)
+
+- Keep parsing line-based; do NOT use AST parsing or language-specific analyzers.
+- Core must be pure-ish and reusable:
+  - no vscode imports in src/core,
+  - accept plain strings/paths/options,
+  - return plain objects.
+- “Strict but dynamic” contract:
+  - never throw errors for missing/malformed annotations,
+  - silently ignore invalid items,
+  - include only items that meet minimum requirements,
+  - always overwrite project-map.json.
+- Keep the JSON stable and future-proof:
+  - include "schemaVersion": 1 at the top-level,
+  - new fields later should be optional and safely ignorable.
+
+Definition of Done (v1)
+
+- One command exists:
+  - "Context Map: Generate Map (Default)" (contextMap.generateDefault)
+- Running it produces/overwrites project-map.json in workspace root.
+- Output includes:
+  - categories (from categories.txt @name blocks),
+  - files that have @category + @summary,
+  - codeblocks that have @codeblock id + @summary.
+- Invalid/missing annotations cause no errors; they only reduce what is included.
+
+Parsing Constraint (v1):
+- Values are SINGLE-LINE only.
+- The value is captured from the first non-whitespace character after the colon up to the newline.
+- Multiline descriptions are NOT supported in v1 (parsing stops at end of line).
+
+
+
+
+- Path Normalization:
+  - All paths in project-map.json MUST use forward slashes (/) as separators, even on Windows.
+  - Paths must be relative to the workspace root.

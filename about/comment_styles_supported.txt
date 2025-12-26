@@ -1,0 +1,26 @@
+## Comment Styles Supported (v1)
+
+Annotations are recognized as "@key: value" inside any of these comment styles:
+
+Line comments:
+- //  @key: value
+- /// @key: value
+- #   @key: value
+- --  @key: value
+- ;   @key: value
+- REM @key: value
+- ::  @key: value
+
+Block comments:
+- /*  @key: value */
+- <!-- @key: value -->
+
+Also allowed inside /* ... */ blocks:
+- * @key: value
+
+Keys supported:
+- @category, @summary, @note, @codeblock, @name, @description
+
+Rule:
+- Strip the comment wrapper/prefix and parse the payload "@key: value".
+- Unknown/malformed lines are ignored. v1 never throws errors.

@@ -1,0 +1,42 @@
+general coding principles. may not all apply here
+consider these principles internally and integratively and dynamically, use them as a reminder of principles that can apply selectively and pragmatically, depending on context
+
+CORE {
+Separation of Concerns,
+Modularity,
+Loose Coupling / High Cohesion,
+Dependency Direction,
+Explicit Boundaries,
+},
+
+ARCH {
+Clean Architecture,
+Hexagonal / Ports & Adapters,
+Layered Architecture,
+Bounded Contexts,
+Inversion of Control,
+},
+
+DESIGN {
+SOLID,
+Composition over Inheritance,
+Tell, Don’t Ask,
+Law of Demeter,
+Single Source of Truth,
+},
+
+EVOLVE {
+Change Isolation,
+Open–Closed Principle,
+Refactorability,
+Backward Compatibility,
+Testability,
+},
+
+PRAGMATIC {
+YAGNI,
+KISS,
+Fewer Concepts > More Abstractions,
+Cost of Indirection,
+Cognitive Load Budget,
+},

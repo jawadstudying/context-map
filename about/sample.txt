@@ -1,0 +1,53 @@
+# Sample Inputs (v1)
+
+## categories.txt
+
+// @name: backend
+// @description: Backend services, APIs, infrastructure.
+
+// @name: backend.auth
+// @description: Authentication flows, login, tokens, sessions.
+// @note: Keep authorization rules elsewhere.
+
+// @name: shared.types
+// @description: Types shared across modules.
+
+
+## src/auth/login.ts
+
+// @category: backend.auth
+// @summary: Handles login and refresh token flows.
+// @note: Token format v2.
+
+// @codeblock: login_flow
+// @summary: Validates credentials and returns an initial token.
+export async function handleLogin(username: string, password: string) {
+  return { token: "example-token" };
+}
+
+// @codeblock: refresh_flow
+// @summary: Exchanges a refresh token for a new access token.
+export async function handleRefresh(refreshToken: string) {
+  return { token: "new-example-token" };
+}
+
+
+## src/shared/types.ts
+
+// @category: shared.types, backend.auth
+// @summary: Shared types used by auth modules.
+export type UserId = string;
+
+export interface AuthTokenPayload {
+  userId: UserId;
+  issuedAt: number;
+  expiresAt: number;
+}
+
+
+## Expected behavior
+
+- If a file is missing @category or @summary → it is ignored (no error).
+- If a @codeblock is missing an id or missing a @summary → that codeblock is ignored (no error).
+- categories.txt blocks missing @name are ignored (no error).
+- Output is written to project-map.json and overwrites if it already exists.

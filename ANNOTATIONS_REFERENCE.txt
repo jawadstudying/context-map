@@ -1,0 +1,96 @@
+# @category: docs.reference
+# @summary: Reference guide for Context Map annotations and categories file syntax.
+# @note: Intended for contributors and automation agents.
+
+Context Map Annotation Reference
+================================
+
+Purpose
+-------
+This document defines the exact annotation syntax used by Context Map to
+generate `project-map.json`. It applies to:
+- File-level annotations inside source files.
+- Codeblock annotations inside source files.
+- Category definitions inside `categories.txt`.
+
+General rules (v1)
+------------------
+- Annotations are read from comments only.
+- Values are single-line only (no multiline values).
+- Invalid or incomplete annotations are silently ignored.
+- Files must have both `@category` and `@summary` to be included.
+- Codeblocks must have both `@codeblock` id and `@summary` to be included.
+
+Supported comment styles
+------------------------
+Line comments:
+- `// @key: value`
+- `/// @key: value`
+- `# @key: value`
+- `-- @key: value`
+- `; @key: value`
+- `REM @key: value`
+- `:: @key: value`
+
+Block comments:
+- `/* @key: value */`
+- `<!-- @key: value -->`
+
+Inside block comments:
+- `* @key: value`
+
+Recognized keys
+--------------
+- `@category`
+- `@summary`
+- `@note`
+- `@codeblock`
+- `@name`
+- `@description`
+
+File-level annotations
+----------------------
+Required:
+- `@category`: Comma-separated list of dotted category names.
+- `@summary`: One-line description of the file.
+
+Optional:
+- `@note`: Any extra context; may be repeated.
+
+Example:
+// @category: core.parsing.annotations, core.parsing.comments
+// @summary: Parses file-level annotations and codeblock metadata.
+// @note: Keeps parsing line-based and silently ignores malformed tags.
+
+Codeblock annotations
+---------------------
+Required:
+- `@codeblock`: Unique ID for the code block.
+- `@summary`: One-line description of the block.
+
+Optional:
+- `@note`: Any extra context; may be repeated.
+
+Example:
+// @codeblock: parse_file_annotations
+// @summary: Reads a file and returns a FileNode or null.
+// @note: Stops at end-of-line for annotation values.
+function parseFileAnnotations(...) { ... }
+
+Category file (`categories.txt`)
+--------------------------------
+Each category is a comment block with:
+- `@name` (required): Dotted category name.
+- `@description` (optional): Human-readable description.
+- `@note` (optional): Notes; may be repeated.
+
+Example:
+// @name: core.parsing.categories
+// @description: Parses categories.txt blocks into category definitions.
+// @note: Ignores invalid blocks per silent-ignore rules.
+
+Output behavior reminders
+-------------------------
+- Paths in `project-map.json` are relative to workspace root and use `/`.
+- Categories referenced in files are included even if not defined in `categories.txt`.
+- Missing or malformed annotations never throw errors in v1.

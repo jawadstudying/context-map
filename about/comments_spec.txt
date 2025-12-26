@@ -1,0 +1,192 @@
+# Context Map – Annotations & Categories Spec (v1)
+
+## 1. Purpose
+
+This spec defines:
+
+- How to write annotations in files (code or text).
+- How to define categories in a single categories file.
+- What the extension includes or ignores when generating project-map.json.
+
+The extension:
+- NEVER throws errors for bad/missing annotations.
+- Simply IGNORES anything that does not have the required IDs/tags.
+
+
+## 2. Category Definitions File (categories.txt)
+
+All categories are defined in ONE central text file, e.g.:
+
+  categories.txt
+
+Each category is defined as a block of comment-style lines:
+
+  // @name: full.dotted.category
+  // @description: optional human-readable description
+  // @note: optional notes, scope rules, caveats
+
+Example:
+
+  // @name: backend
+  // @description: Backend services, APIs, infrastructure.
+
+  // @name: backend.auth
+  // @description: Authentication flows, login, tokens, sessions.
+  // @note: Do NOT put authorization rules here.
+
+  // @name: shared.types
+  // @description: Reusable TypeScript types shared across domains.
+
+Rules:
+
+- @name is REQUIRED.
+  - If a block has no @name, it is ignored.
+- @description and @note are OPTIONAL.
+- Category names use dot-notation (e.g. backend.auth, frontend.components.buttons).
+- Hierarchy is implied:
+  - Parent = everything before the LAST dot.
+  - Example:
+    - backend → parent of backend.auth
+    - backend.auth → parent of backend.auth.jwt
+
+The extension builds an internal category list from this file.
+If a file references a category that is NOT defined here, v1 behavior:
+- The file can still be included, but that category may have no description.
+- No error is thrown.
+
+
+## 3. File-Level Annotations (in code or text files)
+
+Any file that should appear in project-map.json MUST have:
+
+  - @category
+  - @summary
+
+Optional:
+
+  - @note
+  - @codeblock sections (inside the file, see section 4)
+
+### Required tags
+
+  // @category: category.one, category.two
+  // @summary: One short sentence describing what this file does.
+
+- @category:
+  - One or more categories, separated by commas.
+  - Each category is a full dotted name:
+    - Example: backend.auth, shared.types
+- @summary:
+  - Short, plain-language description of the file’s purpose.
+
+### Optional @note
+
+  // @note: Any extra context, caveats, or dependencies.
+
+- You may have 0 or more @note lines.
+
+### File Example 1 – Simple auth file with one codeblock
+
+Filename:
+  src/auth/login.ts
+
+Contents (minimal):
+
+  // @category: backend.auth
+  // @summary: Handles JWT login and refresh tokens.
+  // @note: Depends on token format v2.
+
+  // @codeblock: login_flow
+  // @summary: Validates credentials and issues initial JWT.
+  // @note: Called only from POST /auth/login.
+  export async function handleLogin(request: Request) {
+    // minimal example logic...
+    return { token: "example-token" };
+  }
+
+  // @codeblock: refresh_flow
+  // @summary: Refreshes JWT using a valid refresh token.
+  export async function handleRefresh(request: Request) {
+    // minimal example logic...
+    return { token: "new-example-token" };
+  }
+
+Notes:
+- The FILE has its own @summary and @note at the top.
+- Each @codeblock has its own @summary and optional @note.
+
+
+### File Example 2 – Shared types with multiple categories and no codeblocks
+
+Filename:
+  src/shared/types.ts
+
+Contents:
+
+  // @category: shared.types, backend.auth
+  // @summary: Shared TypeScript types used by backend and auth modules.
+  // @note: Keep generic; avoid domain-specific logic.
+
+  export type UserId = string;
+
+  export interface AuthTokenPayload {
+    userId: UserId;
+    issuedAt: number;
+    expiresAt: number;
+  }
+
+Notes:
+- Multiple categories: shared.types AND backend.auth.
+- No @codeblock needed; the file is still valid and included.
+
+
+## 4. Codeblock Annotations (@codeblock)
+
+Codeblocks mark important sections of code inside a file.
+
+Pattern:
+
+  // @codeblock: unique_id
+  // @summary: Short description of what this block does.
+  // @note: Optional extra context.
+  <next function / logical block>
+
+Example inside a file:
+
+  // @codeblock: validate_credentials
+  // @summary: Validates user credentials against the database.
+  async function validateCredentials(username: string, password: string) {
+    // ...
+  }
+
+Rules:
+
+- @codeblock is REQUIRED to have an ID:
+  - @codeblock: <id>
+  - If there is no id, the block is IGNORED (no error).
+- A @codeblock should have its own @summary.
+- @note is optional.
+- The codeblock is attached to the file and appears as a child item in project-map.json.
+- The extension assumes the @codeblock applies to the function or block that immediately follows.
+
+
+## 5. Inclusion Rules (What the extension includes)
+
+The extension only includes:
+
+- Files that have BOTH:
+  - @category
+  - @summary
+- Codeblocks that have:
+  - @codeblock: some_id
+  - @summary
+
+Everything else is silently ignored:
+
+- Files without @category or @summary → ignored.
+- Lines that look like annotations but are malformed → ignored.
+- Category blocks in categories.txt without @name → ignored.
+- @codeblock without an id → ignored.
+
+The extension DOES NOT throw errors for these cases in v1.
+It simply leaves them out of project-map.json.
