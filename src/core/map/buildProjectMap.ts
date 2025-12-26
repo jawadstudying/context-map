@@ -2,14 +2,36 @@ import * as path from 'path';
 
 import { parseFileAnnotations } from '../annotations/parseFileAnnotations';
 import { parseCategories } from '../categories/parseCategories';
-import { Category, ContextMapConfig, ProjectMap } from '../types';
+import { Category, ContextMapConfig, ProfileConfig, ProjectMap } from '../types';
 
-// @category: core.map.build
+// @category: core.map.build, core.profiles
 // @summary: Orchestrates parsing and builds the final ProjectMap structure.
 // @note: Merges defined categories with any categories referenced in files.
 type BuildProjectMapInput = ContextMapConfig & {
   filePaths: string[];
+  activeProfile?: ProfileConfig;
 };
+
+// @codeblock: matches_profile
+// @summary: Determines whether a file's categories match the active profile filter.
+function matchesProfile(fileCategories: string[], activeProfile?: ProfileConfig): boolean {
+  if (!activeProfile) {
+    return true;
+  }
+
+  const allowedPrefixes = activeProfile.includeCategories
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (allowedPrefixes.length === 0) {
+    return false;
+  }
+
+  return fileCategories.some((category) =>
+    allowedPrefixes.some(
+      (prefix) => category === prefix || category.startsWith(`${prefix}.`)
+    )
+  );
+}
 
 // @codeblock: build_project_map
 // @summary: Resolves paths, parses categories and files, and assembles the map output.
@@ -19,6 +41,7 @@ export function buildProjectMap(config: BuildProjectMapInput): ProjectMap {
   const categoriesPath = path.isAbsolute(categoriesFile)
     ? categoriesFile
     : path.join(rootPath, categoriesFile);
+  const activeProfile = config.activeProfile;
 
   const categoryMap = new Map<string, Category>();
   const categoryOrder: string[] = [];
@@ -34,6 +57,9 @@ export function buildProjectMap(config: BuildProjectMapInput): ProjectMap {
     const absolutePath = path.isAbsolute(filePath) ? filePath : path.join(rootPath, filePath);
     const fileNode = parseFileAnnotations(absolutePath, rootPath);
     if (!fileNode) {
+      continue;
+    }
+    if (!matchesProfile(fileNode.categories, activeProfile)) {
       continue;
     }
 

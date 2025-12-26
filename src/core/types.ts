@@ -1,10 +1,18 @@
-// @category: core.types
-// @summary: Defines the canonical interfaces for configuration and the project map model.
+// @category: core.types, core.profiles
+// @summary: Defines the canonical interfaces for configuration, profiles, and the project map model.
 // @note: Shared types keep core modules aligned on a single in-memory schema.
 export interface ContextMapConfig {
   rootPath: string;
   categoriesFile?: string;
   outputPath?: string;
+}
+
+export interface ProfileConfig {
+  includeCategories: string[];
+}
+
+export interface ContextConfig {
+  profiles?: Record<string, ProfileConfig>;
 }
 
 export interface ProjectMap {

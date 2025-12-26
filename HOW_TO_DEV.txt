@@ -1,4 +1,4 @@
-# @category: docs.dev
+# @category: docs.dev, docs.profiles
 # @summary: Developer guide for building, running, and extending the Context Map extension.
 # @note: Focuses on v1 workflow and current project structure.
 
@@ -84,6 +84,20 @@ Build and packaging notes
 - `esbuild.js` bundles `src/vscode/extension.ts` into `dist/extension.js`.
 - The extension uses CommonJS output for VS Code compatibility.
 - The compiled output is referenced by `package.json` in `main`.
+
+Profiles (v1.5)
+---------------
+- Config file: `context.config.json` at the workspace root.
+- UI: the command prompts for "Default (All)" or a named profile.
+- Core filtering: file categories are matched by prefix.
+
+Example config:
+{
+  "profiles": {
+    "Core Only": { "includeCategories": ["core"] },
+    "VS Code Only": { "includeCategories": ["vscode"] }
+  }
+}
 
 Quality checks
 --------------

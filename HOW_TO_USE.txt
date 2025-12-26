@@ -1,4 +1,4 @@
-# @category: docs.user
+# @category: docs.user, docs.profiles
 # @summary: Step-by-step guide for generating a context map with the VS Code extension.
 # @note: This guide assumes the extension is installed and a workspace folder is open.
 
@@ -71,6 +71,14 @@ Where the output goes
 ---------------------
 `project-map.json` is written to the workspace root and overwritten each
 time the command runs.
+
+Using profiles (optional)
+-------------------------
+If `context.config.json` exists in the workspace root, the command prompts
+you to select a profile or "Default (All)".
+
+Profile selection filters which files are included based on category prefixes.
+If no profile is chosen, the full map is generated.
 
 Common issues
 -------------

@@ -1,5 +1,5 @@
-# @category: docs.reference
-# @summary: Reference guide for Context Map annotations and categories file syntax.
+# @category: docs.reference, docs.profiles
+# @summary: Reference guide for Context Map annotations, categories, and profile syntax.
 # @note: Intended for contributors and automation agents.
 
 Context Map Annotation Reference
@@ -94,3 +94,22 @@ Output behavior reminders
 - Paths in `project-map.json` are relative to workspace root and use `/`.
 - Categories referenced in files are included even if not defined in `categories.txt`.
 - Missing or malformed annotations never throw errors in v1.
+
+Profiles configuration (v1.5)
+-----------------------------
+Profiles live in `context.config.json` at the workspace root.
+
+Format:
+{
+  "profiles": {
+    "Profile Name": {
+      "includeCategories": ["core", "vscode.commands"]
+    }
+  }
+}
+
+Rules:
+- Profiles are optional; if absent, Default (All) behavior applies.
+- Invalid or unreadable config silently falls back to Default (All).
+- `includeCategories` uses prefix matching (e.g., `core` matches `core.map.build`).
+- If a file has multiple categories, it is included if any category matches.
